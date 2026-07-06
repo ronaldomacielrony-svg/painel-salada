@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>TDS - Sistema de Tarefas</title>
+    <style>
+        body { background: #121212; color: white; font-family: sans-serif; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; font-size: 1.5rem; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid #444; color: #aaa; }
+        td { padding: 15px; border-bottom: 1px solid #333; }
+        
+        /* Cores dos Status */
+        .pendente { color: #888; }
+        .andamento { background: #ffd600; color: black; font-weight: bold; font-size: 2.2rem; }
+        .realizado { background: #2e7d32; color: white; font-size: 1.2rem; opacity: 0.7; }
+        .atrasado { background: #ff1744; color: white; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <table>
+        <thead>
+            <tr><th>TAREFA</th><th>INÍCIO</th><th>FIM</th><th>EXECUÇÃO</th><th>STATUS</th></tr>
+        </thead>
+        <tbody id="tabela-corpo"></tbody>
+    </table>
+
+<script>
+    // --- EDITE SUAS ATIVIDADES AQUI ---
+    // O formato de tempo deve ser: YYYY-MM-DDTHH:MM:SS
+    // Hoje é 06/07/2026
+
+    // Função para gerar a data de hoje no formato YYYY-MM-DD
+    function getHoje() {
+        return new Date().toISOString().split('T')[0];
+    }
+
+    let hoje = getHoje();
+
+    // A lista de tarefas com as crases ( ` ) para aceitar a variável ${hoje}
+    let tarefas = [
+        { id: 1, nome: "TOMAR CAFÉ", inicio: `${hoje}T08:00:00`, fim: `${hoje}T08:15:00`, status: "andamento" },
+        { id: 2, nome: "DIRECIONAL", inicio: `${hoje}T08:16:00`, fim: `${hoje}T08:30:00`, status: "pendente" },
+        { id: 3, nome: "VERIFICAR ETIQUETAS", inicio: `${hoje}T08:31:00`, fim: `${hoje}T08:50:00`, status: "pendente" },
+        { id: 4, nome: "REQUISIÇÃO", inicio: `${hoje}T08:51:00`, fim: `${hoje}T09:00:00`, status: "pendente" },
+        { id: 5, nome: "PORCIONAR KITS SALADA", inicio: `${hoje}T09:00:00`, fim: `${hoje}T09:10:00`, status: "pendente" },
+        { id: 6, nome: "CORTAR: CORTAR CEBOLINHA, COENTRO E ABOBRINHA", inicio: `${hoje}T09:11:00`, fim: `${hoje}T09:30:00`, status: "pendente" },
+        { id: 7, nome: "CORTAR: TOMATE RODELAS, JULIENE E MANGA", inicio: `${hoje}T09:31:00`, fim: `${hoje}T09:40:00`, status: "pendente" },
+        { id: 8, nome: "VERIFICAR AS PRODUÇÕES", inicio: `${hoje}T09:41:00`, fim: `${hoje}T09:50:00`, status: "pendente" },
+        { id: 9, nome: "AFERIR E REGISTRAR AS TEMPERATURAS NA PLANILHA", inicio: `${hoje}T09:51:00`, fim: `${hoje}T09:55:00`, status: "pendente" },
+        { id: 10, nome: "SUBIR A PISTA FRIA NECESSÁRIA QUANDO VOLTAR DO INTERVALO", inicio: `${hoje}T10:55:00`, fim: `${hoje}T11:00:00`, status: "pendente" },
+
+    ];
+    // ----------------------------------
+
+    function atualizarTabela() {
+        const corpo = document.getElementById('tabela-corpo');
+        corpo.innerHTML = '';
+        
+        tarefas.forEach(t => {
+            let displayTempo = "00:00";
+            let classe = t.status;
+            
+            // Lógica de tempo apenas para a tarefa em andamento
+            if (t.status === 'andamento') {
+                let fim = new Date(t.fim);
+                let agora = new Date();
+                let diff = fim - agora;
+                
+                if (diff > 0) {
+                    let min = Math.floor(diff / 60000);
+                    let seg = Math.floor((diff % 60000) / 1000);
+                    displayTempo = `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+                } else {
+                    displayTempo = "ATRASADO";
+                    classe = 'atrasado';
+                }
+            } else if (t.status === 'pendente') {
+                displayTempo = "--:--";
+            } else {
+                displayTempo = "OK";
+            }
+
+            let inicioFormatado = t.inicio.split('T')[1].substring(0,5);
+            let fimFormatado = t.fim.split('T')[1].substring(0,5);
+
+            corpo.innerHTML += `
+                <tr class="${classe}">
+                    <td>${t.nome}</td>
+                    <td>${inicioFormatado}</td>
+                    <td>${fimFormatado}</td>
+                    <td>${displayTempo}</td>
+                    <td>${t.status.toUpperCase()}</td>
+                </tr>`;
+        });
+    }
+
+    // Atalho para finalizar (tecla '-') e pular para a próxima
+    window.addEventListener('keydown', (e) => {
+        if (e.key === '-') {
+            let indiceAtiva = tarefas.findIndex(t => t.status === 'andamento');
+            
+            if (indiceAtiva !== -1) {
+                tarefas[indiceAtiva].status = 'realizado';
+                if (tarefas[indiceAtiva + 1]) {
+                    tarefas[indiceAtiva + 1].status = 'andamento';
+                }
+                atualizarTabela();
+            }
+        }
+    });
+
+    setInterval(atualizarTabela, 1000);
+    atualizarTabela();
+</script>
+</body>
+</html>
